@@ -1,8 +1,9 @@
 {
+  "id": "./",
   "name": "Modern ITI Institute",
   "short_name": "Modern ITI",
-  "description": "Modern ITI Institute \u2014 Learn \u2022 Skill \u2022 Grow. Official Website, Admissions, CBT Mock Tests & Institute ERP App.",
-  "start_url": "./index.html",
+  "description": "Modern ITI Institute — Learn • Skill • Grow. Official Admissions, CBT Mock Tests & Institute ERP App.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
@@ -13,13 +14,25 @@
       "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

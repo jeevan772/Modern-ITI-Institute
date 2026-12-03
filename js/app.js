@@ -1435,3 +1435,61 @@ document.addEventListener('DOMContentLoaded', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 });
+
+
+/* PWA_INSTALL_V5 */
+(function() {
+  window.__pwaPrompt = null;
+  window.__pwaDismissed = false;
+  window.isAppInstalled = function() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  };
+  window.showTopInstallBanner = function() {
+    if (window.isAppInstalled() || window.__pwaDismissed) return;
+    var b = document.getElementById('topInstallBanner');
+    if (b) b.classList.add('show');
+  };
+  window.dismissInstallBanner = function() {
+    window.__pwaDismissed = true;
+    var b = document.getElementById('topInstallBanner');
+    if (b) b.classList.remove('show');
+  };
+  window.openInstallGuideModal = function() {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    var body = document.getElementById('installGuideBody');
+    if (!body) return;
+    body.innerHTML = isIOS
+      ? '<div class="install-step-list"><div class="install-step-item"><span class="install-step-num">1</span><span>Safari ਵਿੱਚ ਹੇਠਾਂ <strong>Share (⬆️)</strong> ਦਬਾਓ।</span></div><div class="install-step-item"><span class="install-step-num">2</span><span><strong>Add to Home Screen</strong> ਚੁਣੋ ਅਤੇ <strong>Add</strong> ਦਬਾਓ।</span></div></div>'
+      : '<div class="install-step-list"><div class="install-step-item"><span class="install-step-num">1</span><span>Chrome ਵਿੱਚ ਉੱਪਰ ਸੱਜੇ <strong>⋮ (3 Dots)</strong> ਦਬਾਓ।</span></div><div class="install-step-item"><span class="install-step-num">2</span><span><strong>Install app</strong> ਜਾਂ <strong>Add to Home screen</strong> ਚੁਣੋ।</span></div></div>';
+    var m = document.getElementById('installGuideModal');
+    if (m) m.classList.add('open');
+  };
+  window.installPwa = async function() {
+    if (window.__pwaPrompt) {
+      window.__pwaPrompt.prompt();
+      var res = await window.__pwaPrompt.userChoice;
+      if (res && res.outcome === 'accepted') window.dismissInstallBanner();
+      window.__pwaPrompt = null;
+    } else {
+      window.openInstallGuideModal();
+    }
+  };
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    window.__pwaPrompt = e;
+    window.showTopInstallBanner();
+  });
+  window.addEventListener('appinstalled', function() {
+    window.__pwaPrompt = null;
+    window.dismissInstallBanner();
+  });
+  function bootPwa() {
+    if (!window.isAppInstalled()) setTimeout(window.showTopInstallBanner, 1350);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(function(r){ if(r && r.update) r.update(); }).catch(function(){});
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPwa);
+  else bootPwa();
+})();

@@ -1307,3 +1307,29 @@ th {
   .trades-grid { grid-template-columns: repeat(3, 1fr); }
   .hero-card { padding: 36px 28px; }
 }
+
+
+/* PWA_INSTALL_V5 */
+.install-banner {
+  position: fixed !important; top: 10px; left: 50%; transform: translate(-50%, -150%);
+  z-index: 9990 !important; width: calc(100vw - 20px); max-width: 460px;
+  background: linear-gradient(135deg, #111118 0%, #2B0070 55%, #5B00E6 100%);
+  color: #fff; border: 1.5px solid rgba(245,184,0,0.8); border-radius: 18px;
+  padding: 10px 12px; box-shadow: 0 16px 38px rgba(17,17,24,0.4);
+  display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.16,1,0.3,1), opacity 0.32s ease;
+}
+.install-banner.show { transform: translate(-50%, 0) !important; opacity: 1 !important; pointer-events: auto !important; }
+.install-banner-logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; padding: 3px; flex-shrink: 0; }
+.install-banner-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 9px; }
+.install-banner-info { flex: 1; min-width: 0; }
+.install-banner-title { font-size: 0.86rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; }
+.install-pill-tag { background: rgba(245,184,0,0.22); color: #FFD659; border: 1px solid rgba(245,184,0,0.6); font-size: 0.6rem; font-weight: 800; padding: 1px 6px; border-radius: 99px; }
+.install-banner-sub { font-size: 0.72rem; color: #E2D4FF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.install-banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.install-banner-cta { border: none; border-radius: 99px; background: linear-gradient(135deg, #F5B800, #FFD659); color: #111118; font-size: 0.76rem; font-weight: 900; padding: 8px 13px; cursor: pointer; white-space: nowrap; animation: pwaPulse 1.8s infinite; }
+.install-banner-close { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14); color: #fff; font-size: 0.76rem; cursor: pointer; }
+.install-step-list { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.install-step-item { display: flex; align-items: center; gap: 10px; background: #F7F6FC; border: 1px solid #E5E2F2; border-radius: 12px; padding: 10px 12px; font-size: 0.84rem; }
+.install-step-num { width: 26px; height: 26px; border-radius: 50%; background: #5B00E6; color: #fff; font-size: 0.76rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+@keyframes pwaPulse { 0%,100% { box-shadow: 0 4px 14px rgba(245,184,0,0.45); } 50% { box-shadow: 0 4px 22px rgba(245,184,0,0.9); } }

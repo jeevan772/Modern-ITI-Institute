@@ -9,9 +9,21 @@
   <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=5" />
 </head>
 <body>
+
+  <div class="install-banner" id="topInstallBanner" role="region" aria-label="Install Modern ITI App">
+    <div class="install-banner-logo"><img src="./assets/logo.png" alt="Modern ITI App" /></div>
+    <div class="install-banner-info">
+      <div class="install-banner-title">Install Modern ITI App <span class="install-pill-tag">APP</span></div>
+      <div class="install-banner-sub">1-Tap Install • Fast ERP, CBT Tests &amp; Offline Access</div>
+    </div>
+    <div class="install-banner-actions">
+      <button class="install-banner-cta" onclick="installPwa()">⬇ Install</button>
+      <button class="install-banner-close" onclick="dismissInstallBanner()" aria-label="Close">✕</button>
+    </div>
+  </div>
 
   <!-- Auto-Dismiss Splash Screen -->
   <div class="splash-screen" id="splashScreen" aria-hidden="true">
@@ -442,6 +454,23 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <script src="./js/app.js"></script>
+  <script src="./js/app.js?v=5"></script>
+
+  <div class="modal-backdrop" id="installGuideModal">
+    <div class="modal-box">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <img src="./assets/logo.png" alt="Logo" style="width:40px;height:40px;border-radius:10px;border:1px solid #E5E2F2;padding:2px;" />
+          <div>
+            <div class="section-title">Install Modern ITI App</div>
+            <div class="section-sub">Add to Home Screen in 10 seconds</div>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="document.getElementById('installGuideModal').classList.remove('open')">✕</button>
+      </div>
+      <div id="installGuideBody"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="document.getElementById('installGuideModal').classList.remove('open')">Got It ✓</button>
+    </div>
+  </div>
 </body>
 </html>
