@@ -1335,7 +1335,7 @@ function getBotReply(msg) {
     return 'Open the <strong>CBT Test</strong> tab to practice free Electrician, COPA & Fitter MCQ mock tests with instant scorecards.';
   }
   if (m.includes('contact') || m.includes('phone') || m.includes('office') || m.includes('location')) {
-    return 'Call Admission Desk at <strong>+91 98765-43210</strong> (Mon–Sat, 9 AM–4 PM) or visit Main GT Road, Industrial Area, Punjab.';
+    return 'Call Admission Desk at <strong>+91 98765-43210</strong> (Mon–Sat, 9 AM–4 PM) or visit RCGW+HP7, Ferozepur - Fazilka Road, Village Lakho Ke Behram (ITI), Punjab 152023 (ਫਿਰੋਜ਼ਪੁਰ-ਫਾਜ਼ਿਲਕਾ ਰੋਡ, ਪਿੰਡ ਲੱਖੋ ਕੇ ਬਰਾਮ ਆਈਟੀਆਈ) — <a href="https://maps.app.goo.gl/9aEE69wPVbUoUUjW8?g_st=ac" target="_blank" rel="noopener noreferrer" style="color:var(--purple);font-weight:700;">📍 Open Google Maps</a>.';
   }
   return 'Thank you for reaching out! Our Admission Counselor is available at <strong>+91 98765-43210</strong>, or you can tap <strong>Apply Now</strong> for a callback.';
 }
