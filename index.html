@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#5B00E6" />
+  <meta name="description" content="Modern ITI Institute — Learn • Skill • Grow. Official Website, Admissions, CBT Mock Tests & Institute ERP Mobile App." />
+  <title>Modern ITI Institute | Learn • Skill • Grow</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <!-- Auto-Dismiss Splash Screen -->
+  <div class="splash-screen" id="splashScreen" aria-hidden="true">
+    <div class="splash-logo-wrap">
+      <img src="./assets/logo.png" alt="Modern ITI Institute Logo" />
+    </div>
+    <div class="splash-title">MODERN ITI INSTITUTE</div>
+    <div class="splash-sub">Learn • Skill • Grow</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
+  <!-- Full-Design Top Live Marquee Ticker Bar -->
+  <div class="marquee-bar">
+    <div class="marquee-inner">
+      <div class="marquee-badge"><span class="pulse-dot"></span> LIVE UPDATES</div>
+      <div class="marquee-track">
+        <marquee id="liveMarquee" behavior="scroll" direction="left" scrollamount="5" onmouseover="this.stop();" onmouseout="this.start();">
+          Admissions Open 2026-27 (NCVT / SCVT Approved Trades) <span class="marquee-sep">★</span>
+          100% Practical Workshop Training &amp; Placement Support <span class="marquee-sep">★</span>
+          Free CBT Mock Test Portal Now Live in App <span class="marquee-sep">★</span>
+          Scholarship Available for Eligible Students
+        </marquee>
+      </div>
+      <button class="marquee-cta" onclick="openAdmissionModal('')">Apply Now →</button>
+    </div>
+  </div>
+
+  <!-- Sticky Top App Bar -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-box" onclick="switchTab('home')">
+        <div class="brand-logo">
+          <img src="./assets/logo.png" alt="Modern ITI Institute" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">MODERN <span>ITI</span> INSTITUTE</div>
+          <div class="brand-tag">Learn • Skill • Grow</div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main Navigation">
+        <button class="pill active" data-nav="home" onclick="switchTab('home')">Home</button>
+        <button class="pill" data-nav="trades" onclick="switchTab('trades')">Trades</button>
+        <button class="pill" data-nav="portal" onclick="switchTab('portal')">Portal ERP</button>
+        <button class="pill" data-nav="cbt" onclick="switchTab('cbt')">CBT Test</button>
+        <button class="pill" data-nav="more" onclick="switchTab('more')">Contact</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="notifBellBtn" title="Notifications" onclick="openNotificationsQuick()">
+          🔔
+          <span class="badge-count" id="notifBellCount">2</span>
+        </button>
+        <button class="btn btn-primary btn-login-top" id="topLoginBtn" onclick="openLoginModal()">
+          Portal Login
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Centered Content Area -->
+  <main class="app-container">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-home" class="tab-view active">
+      <div class="hero-card reveal visible">
+        <div class="hero-logo-badge">
+          <img src="./assets/logo.png" alt="Modern ITI Institute Logo" />
+        </div>
+        <div class="hero-pill">🎓 NCVT / SCVT Recognized Skill Institute</div>
+        <h1 class="hero-title">Build Your Technical Career at Modern ITI Institute</h1>
+        <p class="hero-desc">
+          Industry-ready practical workshops, certified instructors, online CBT exam practice, and dedicated job placement support.
+        </p>
+        <div class="hero-btns">
+          <button class="btn btn-gold" onclick="openAdmissionModal('')">Apply for Admission →</button>
+          <button class="btn btn-glass" onclick="switchTab('portal')">Open ERP Portal</button>
+        </div>
+      </div>
+
+      <!-- Animated Stats -->
+      <div class="stats-grid reveal">
+        <div class="stat-card">
+          <div class="stat-num" data-counter="1500" data-suffix="+">1500+</div>
+          <div class="stat-label">Trained Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" data-counter="92" data-suffix="%">92%</div>
+          <div class="stat-label">Placement Record</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" data-counter="6" data-suffix="+">6+</div>
+          <div class="stat-label">Job-Ready Trades</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" data-counter="100" data-suffix="%">100%</div>
+          <div class="stat-label">Practical Labs</div>
+        </div>
+      </div>
+
+      <!-- Quick App Tiles -->
+      <div class="quick-grid reveal">
+        <button class="quick-tile" onclick="switchTab('trades')">
+          <div class="quick-ico">🛠️</div>
+          <div>
+            <div class="quick-title">ITI Trades</div>
+            <div class="quick-sub">1 &amp; 2 Year Courses</div>
+          </div>
+        </button>
+        <button class="quick-tile" onclick="switchTab('cbt')">
+          <div class="quick-ico">💻</div>
+          <div>
+            <div class="quick-title">CBT Mock Test</div>
+            <div class="quick-sub">Live MCQ Practice</div>
+          </div>
+        </button>
+        <button class="quick-tile" onclick="openLoginModal()">
+          <div class="quick-ico">📊</div>
+          <div>
+            <div class="quick-title">ERP Portal</div>
+            <div class="quick-sub">Principal / Staff / Student</div>
+          </div>
+        </button>
+        <button class="quick-tile" onclick="openAdmissionModal('')">
+          <div class="quick-ico">📝</div>
+          <div>
+            <div class="quick-title">Online Apply</div>
+            <div class="quick-sub">Instant Enquiry</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Live Notice Board -->
+      <div class="card reveal">
+        <div class="section-head">
+          <div>
+            <div class="section-title">📌 Notice Board</div>
+            <div class="section-sub">Synced live with Principal Dashboard</div>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="switchTab('portal')">Manage</button>
+        </div>
+        <div id="homeNoticeList"></div>
+      </div>
+
+      <!-- Quick Admission Form -->
+      <div class="card reveal">
+        <div class="section-head">
+          <div>
+            <div class="section-title">🎓 Quick Admission Enquiry</div>
+            <div class="section-sub">Submit details — appears directly in Principal Dashboard</div>
+          </div>
+        </div>
+        <form id="homeEnquiryForm" class="form-grid two-col">
+          <div class="field">
+            <label>Student Name *</label>
+            <input class="input" type="text" id="eqName" required placeholder="Enter full name" />
+          </div>
+          <div class="field">
+            <label>Mobile Number *</label>
+            <input class="input" type="tel" id="eqPhone" required placeholder="10-digit mobile number" />
+          </div>
+          <div class="field">
+            <label>Select Trade *</label>
+            <select class="select" id="eqTrade" required>
+              <option value="Electrician">Electrician (2 Years)</option>
+              <option value="Fitter">Fitter (2 Years)</option>
+              <option value="COPA">COPA - Computer Operator (1 Year)</option>
+              <option value="Welder">Welder (1 Year)</option>
+              <option value="Mechanic Diesel">Mechanic Diesel (1 Year)</option>
+              <option value="Plumber">Plumber (1 Year)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Qualification</label>
+            <select class="select" id="eqQual">
+              <option value="10th Pass">10th Pass</option>
+              <option value="12th Pass">12th Pass</option>
+              <option value="8th Pass">8th Pass</option>
+            </select>
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Submit Admission Enquiry</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRADES ==================== -->
+    <section id="tab-trades" class="tab-view">
+      <div class="section-head">
+        <div>
+          <div class="section-title">🛠️ ITI Trades &amp; Courses</div>
+          <div class="section-sub">NCVT / SCVT Job-Oriented Technical Programs</div>
+        </div>
+      </div>
+
+      <div class="pill-bar" id="tradeFilterBar">
+        <button class="pill active" onclick="filterTrades('All', this)">All Trades</button>
+        <button class="pill" onclick="filterTrades('Electrical', this)">Electrical</button>
+        <button class="pill" onclick="filterTrades('Mechanical', this)">Mechanical</button>
+        <button class="pill" onclick="filterTrades('Computer', this)">Computer</button>
+      </div>
+
+      <div class="trades-grid" id="tradesContainer"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PORTAL ERP ==================== -->
+    <section id="tab-portal" class="tab-view">
+      <div id="portalRoot"></div>
+    </section>
+
+    <!-- ==================== TAB 4: CBT MOCK TEST ==================== -->
+    <section id="tab-cbt" class="tab-view">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">💻 NCVT CBT Mock Test</div>
+            <div class="section-sub">Practice computer-based trade MCQs with instant results</div>
+          </div>
+          <span class="trade-badge" id="cbtTimerBadge">Ready</span>
+        </div>
+
+        <div class="pill-bar" id="cbtTradeBar">
+          <button class="pill active" onclick="selectCbtTrade('Electrician', this)">Electrician</button>
+          <button class="pill" onclick="selectCbtTrade('COPA', this)">COPA</button>
+          <button class="pill" onclick="selectCbtTrade('Fitter', this)">Fitter</button>
+        </div>
+
+        <div id="cbtArea"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: MORE / CONTACT ==================== -->
+    <section id="tab-more" class="tab-view">
+      <div class="card" style="text-align:center;">
+        <img src="./assets/logo.png" alt="Modern ITI Institute" style="width:92px;height:92px;margin:0 auto 10px;border-radius:20px;border:1px solid var(--border);padding:4px;" />
+        <div class="section-title">Modern ITI Institute</div>
+        <div class="section-sub" style="margin-bottom:12px;">Learn • Skill • Grow — Empowering Skilled Youth</div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="openAdmissionModal('')">Apply Now</button>
+          <button class="btn btn-outline btn-sm" onclick="openChatDrawer()">Helpdesk Chat</button>
+          <button class="btn btn-soft btn-sm" id="pwaInstallBtn" style="display:none;" onclick="installPwa()">Install App</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom:10px;">📍 Campus &amp; Helpline</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+          <div><strong>Address:</strong> Main GT Road, Industrial Area, Punjab</div>
+          <div><strong>Admission Helpline:</strong> <a href="tel:+919876543210" style="color:var(--purple);font-weight:700;">+91 98765-43210</a></div>
+          <div><strong>Email:</strong> <a href="mailto:info@moderniti.edu.in" style="color:var(--purple);font-weight:700;">info@moderniti.edu.in</a></div>
+          <div><strong>Timings:</strong> Monday – Saturday, 9:00 AM – 4:00 PM</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom:8px;">📱 Demo Portal Accounts</div>
+        <div style="font-size:0.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;">
+          <div><strong>Principal:</strong> ID <code>principal</code> | Pass <code>admin123</code></div>
+          <div><strong>Teacher:</strong> ID <code>teacher1</code> | Pass <code>teach123</code></div>
+          <div><strong>Student:</strong> ID <code>ITI202601</code> | Pass <code>stud123</code></div>
+        </div>
+        <button class="btn btn-dark btn-sm" style="margin-top:12px;" onclick="resetDemoData()">Reset Demo Data</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom 5-Tab Navigation Bar (Mobile App Experience) -->
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" data-bnav="home" onclick="switchTab('home')">
+        <span class="ico">🏠</span><span>Home</span>
+      </button>
+      <button class="bnav-btn" data-bnav="trades" onclick="switchTab('trades')">
+        <span class="ico">🛠️</span><span>Trades</span>
+      </button>
+      <button class="bnav-btn" data-bnav="portal" onclick="switchTab('portal')">
+        <span class="ico">📊</span><span>Portal</span>
+      </button>
+      <button class="bnav-btn" data-bnav="cbt" onclick="switchTab('cbt')">
+        <span class="ico">💻</span><span>CBT Test</span>
+      </button>
+      <button class="bnav-btn" data-bnav="more" onclick="switchTab('more')">
+        <span class="ico">☰</span><span>More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Royal Purple Floating Helpdesk Chat (Zero Green!) -->
+  <button class="chat-fab" onclick="toggleChatDrawer()" aria-label="Open Helpdesk Chat" title="Modern ITI Helpdesk">
+    💬
+  </button>
+
+  <div class="chat-drawer" id="chatDrawer" role="dialog" aria-label="Modern ITI Helpdesk">
+    <div class="chat-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <img src="./assets/logo.png" alt="Logo" style="width:30px;height:30px;border-radius:8px;background:#fff;padding:2px;" />
+        <div>
+          <div style="font-size:0.86rem;font-weight:800;">Modern ITI Helpdesk</div>
+          <div style="font-size:0.68rem;color:#E2D4FF;">Instant Admission &amp; Student Support</div>
+        </div>
+      </div>
+      <button class="icon-btn" style="width:28px;height:28px;font-size:0.8rem;" onclick="toggleChatDrawer()">✕</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-msg bot">
+        Sat Sri Akal / Hello! Welcome to <strong>Modern ITI Institute</strong>. How can we help you today?
+      </div>
+    </div>
+    <div class="chat-chips">
+      <button class="chat-chip" onclick="sendQuickChat('Admission Process')">Admission Process</button>
+      <button class="chat-chip" onclick="sendQuickChat('Trades & Fees')">Trades &amp; Fees</button>
+      <button class="chat-chip" onclick="sendQuickChat('CBT Exam Help')">CBT Exam</button>
+      <button class="chat-chip" onclick="sendQuickChat('Contact Office')">Contact Office</button>
+    </div>
+    <form class="chat-input-row" onsubmit="handleChatSubmit(event)">
+      <input class="input" id="chatInput" placeholder="Ask a question..." style="padding:8px 10px;font-size:0.82rem;" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-box">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img src="./assets/logo.png" alt="Logo" style="width:36px;height:36px;border-radius:9px;border:1px solid var(--border);padding:2px;" />
+          <div>
+            <div class="section-title">Portal Login</div>
+            <div class="section-sub">Principal, Teacher &amp; Student ERP</div>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('loginModal')">✕</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <div style="font-size:0.75rem;font-weight:800;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">1-Click Demo Login</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button class="btn btn-primary btn-sm" onclick="quickLogin('principal')">Principal</button>
+          <button class="btn btn-dark btn-sm" onclick="quickLogin('teacher')">Teacher</button>
+          <button class="btn btn-outline btn-sm" onclick="quickLogin('student')">Student</button>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+
+      <form id="loginForm" class="form-grid" onsubmit="handleManualLogin(event)">
+        <div class="field">
+          <label>Select Role</label>
+          <select class="select" id="loginRole">
+            <option value="principal">Principal (Admin)</option>
+            <option value="teacher">Teacher (Instructor)</option>
+            <option value="student">Student</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>User ID / Roll No</label>
+          <input class="input" id="loginId" required placeholder="e.g. principal / teacher1 / ITI202601" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input class="input" type="password" id="loginPass" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login to Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admission Modal -->
+  <div class="modal-backdrop" id="admissionModal">
+    <div class="modal-box">
+      <div class="section-head">
+        <div>
+          <div class="section-title">🎓 Apply for Admission</div>
+          <div class="section-sub">Session 2026-27 • Modern ITI Institute</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('admissionModal')">✕</button>
+      </div>
+      <form id="modalAdmissionForm" class="form-grid" onsubmit="submitModalAdmission(event)">
+        <div class="field">
+          <label>Full Name *</label>
+          <input class="input" id="mEqName" required placeholder="Student Full Name" />
+        </div>
+        <div class="field">
+          <label>Mobile Number *</label>
+          <input class="input" type="tel" id="mEqPhone" required placeholder="10-digit mobile number" />
+        </div>
+        <div class="field">
+          <label>Trade *</label>
+          <select class="select" id="mEqTrade" required>
+            <option value="Electrician">Electrician (2 Years)</option>
+            <option value="Fitter">Fitter (2 Years)</option>
+            <option value="COPA">COPA (1 Year)</option>
+            <option value="Welder">Welder (1 Year)</option>
+            <option value="Mechanic Diesel">Mechanic Diesel (1 Year)</option>
+            <option value="Plumber">Plumber (1 Year)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Qualification</label>
+          <select class="select" id="mEqQual">
+            <option value="10th Pass">10th Pass</option>
+            <option value="12th Pass">12th Pass</option>
+            <option value="8th Pass">8th Pass</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Confirm &amp; Submit Enquiry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Printable Fee Receipt Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-box">
+      <div class="section-head">
+        <div class="section-title">🧾 Official Fee Receipt</div>
+        <button class="icon-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div id="receiptPrintArea"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-outline" onclick="closeModal('receiptModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>

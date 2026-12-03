@@ -1,0 +1,9 @@
+{
+  "name": "modern-iti-institute",
+  "version": "2.0.0",
+  "description": "Modern ITI Institute \u2014 Learn \u2022 Skill \u2022 Grow (Website, PWA & ERP App Bundle)",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "android:init": "npx cap add android && npx cap sync android"
+  }
+}
