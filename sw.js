@@ -1,4 +1,4 @@
-const CACHE_NAME = 'modern-iti-v8.0.0';
+const CACHE_NAME = 'modern-iti-v9.0.0';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))));

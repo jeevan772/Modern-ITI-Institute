@@ -1493,3 +1493,65 @@ document.addEventListener('DOMContentLoaded', () => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPwa);
   else bootPwa();
 })();
+
+/* ==================== ADAPTIVE EYE-COMFORT & AUTO-LIGHT SYSTEM ==================== */
+(function initAdaptiveEyeComfort() {
+  let sensorActive = false;
+  function ensureVeils() {
+    if (!document.getElementById('eyeComfortVeil')) {
+      const v = document.createElement('div');
+      v.id = 'eyeComfortVeil'; v.className = 'eye-comfort-veil';
+      document.body.appendChild(v);
+    }
+    if (!document.getElementById('eyeComfortWarm')) {
+      const w = document.createElement('div');
+      w.id = 'eyeComfortWarm'; w.className = 'eye-comfort-warm';
+      document.body.appendChild(w);
+    }
+  }
+  function applyLightLevel(level) {
+    ensureVeils();
+    const v = document.getElementById('eyeComfortVeil');
+    const w = document.getElementById('eyeComfortWarm');
+    document.body.classList.remove('light-bright','light-normal','light-soft','light-dim');
+    document.body.classList.add('light-' + level);
+    if (level === 'dim') { v.style.background = 'rgba(14,10,26,0.28)'; w.style.background = 'rgba(255,178,92,0.08)'; }
+    else if (level === 'soft') { v.style.background = 'rgba(14,10,26,0.13)'; w.style.background = 'rgba(255,178,92,0.04)'; }
+    else if (level === 'bright') { v.style.background = 'rgba(14,10,26,0)'; w.style.background = 'rgba(255,178,92,0)'; }
+    else { v.style.background = 'rgba(14,10,26,0.04)'; w.style.background = 'rgba(255,178,92,0.02)'; }
+  }
+  function evaluateFallback() {
+    if (sensorActive) return;
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const hr = new Date().getHours();
+    if (dark || hr >= 20 || hr < 6) applyLightLevel('dim');
+    else if (hr >= 18 || hr < 8) applyLightLevel('soft');
+    else if (hr >= 10 && hr <= 16) applyLightLevel('bright');
+    else applyLightLevel('normal');
+  }
+  function startSensor() {
+    if (!('AmbientLightSensor' in window)) return;
+    try {
+      const s = new window.AmbientLightSensor({ frequency: 1 });
+      s.addEventListener('reading', () => {
+        sensorActive = true;
+        const lux = s.illuminance;
+        if (lux < 25) applyLightLevel('dim');
+        else if (lux < 120) applyLightLevel('soft');
+        else if (lux < 450) applyLightLevel('normal');
+        else applyLightLevel('bright');
+      });
+      s.addEventListener('error', () => { sensorActive = false; evaluateFallback(); });
+      s.start();
+    } catch (e) { sensorActive = false; }
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    evaluateFallback();
+    startSensor();
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) mq.addEventListener('change', evaluateFallback);
+    }
+    setInterval(evaluateFallback, 300000);
+  });
+})();
