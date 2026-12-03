@@ -1348,3 +1348,13 @@ body.light-bright { --bg: #F8F7FD; --white: #FFFFFF; --ink: #11111A; --muted: #4
 body.light-normal { --bg: #F3F1F9; --white: #FCFBFD; --ink: #1F2030; --muted: #5F647A; }
 body.light-soft   { --bg: #ECE9F5; --white: #F6F4FB; --ink: #222335; --muted: #5B6078; }
 body.light-dim    { --bg: #E5E2F0; --white: #EFECF8; --ink: #202133; --muted: #555A72; }
+
+/* ===== Principal Dashboard Controls & Teacher Permission Matrix (v10) ===== */
+.perm-grid { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.perm-chip { display:inline-flex; align-items:center; gap:5px; padding:6px 11px; border-radius:99px; border:1.5px solid var(--border); background:var(--bg); color:var(--muted); font-size:0.74rem; font-weight:700; cursor:pointer; transition:all 0.16s ease; }
+.perm-chip.on { background:var(--lavender); border-color:var(--purple); color:var(--purple-dark); box-shadow:0 2px 8px rgba(91,0,230,0.14); }
+.ctrl-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--bg); margin-bottom:8px; }
+.toggle-pill { padding:6px 14px; border-radius:99px; border:none; font-size:0.74rem; font-weight:800; cursor:pointer; min-width:74px; }
+.toggle-pill.on { background:#15803D; color:#FFFFFF; }
+.toggle-pill.off { background:#E2E8F0; color:#475569; }
+.teacher-perm-card { border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px; background:var(--white); }

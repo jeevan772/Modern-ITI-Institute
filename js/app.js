@@ -10,6 +10,18 @@ const TRADES_CATALOG = [
   { id: 'plumber', name: 'Plumber', cat: 'Mechanical', duration: '1 Year', qual: '8th / 10th', seats: 24, fee: 12000, desc: 'Sanitary fittings, modern pipe networks, water pumps, and residential plumbing.' }
 ];
 
+const TEACHER_SECTIONS = [
+  { key: 'attendance', icon: '✅', label: 'Daily Attendance', desc: 'Mark student Present/Absent' },
+  { key: 'notes', icon: '📚', label: 'Study Notes', desc: 'Upload & manage study notes' },
+  { key: 'students', icon: '👥', label: 'Students List', desc: 'View students directory' },
+  { key: 'fees', icon: '💰', label: 'Fee Status', desc: 'View fees & printable receipts' },
+  { key: 'notifs', icon: '🔔', label: 'Send Alerts', desc: 'Send student notifications' },
+  { key: 'enquiries', icon: '📥', label: 'Enquiries', desc: 'View & follow-up admissions' }
+];
+function getDefaultTeacherPerms() {
+  return { attendance: true, notes: true, students: true, fees: false, notifs: false, enquiries: false };
+}
+
 const CBT_QUESTIONS = {
   Electrician: [
     { q: 'What is the SI unit of electrical resistance?', opts: ['Volt', 'Ampere', 'Ohm', 'Watt'], ans: 2 },
@@ -42,9 +54,12 @@ function getDefaultData() {
       { id: 'ITI202603', pass: 'stud123', name: 'Harman Deep', trade: 'Fitter', phone: '9876543203', totalFee: 17000, paidFee: 5000, presentDays: 36, totalDays: 50, session: '2026-28' },
       { id: 'ITI202604', pass: 'stud123', name: 'Manpreet Singh', trade: 'Electrician', phone: '9876543204', totalFee: 18000, paidFee: 12000, presentDays: 45, totalDays: 50, session: '2026-28' }
     ],
+    courses: TRADES_CATALOG.map(c => ({ ...c, active: true })),
+    appControls: { showMarquee: true, showAdmissions: true, showCbt: true, showHelpdesk: true, showNotices: true },
+    backendConfig: { apiUrl: '', lastSync: '' },
     teachers: [
-      { id: 'teacher1', pass: 'teach123', name: 'Er. Rajesh Kumar', trade: 'Electrician', phone: '9814011223', salary: 24000 },
-      { id: 'teacher2', pass: 'teach123', name: 'Prof. Navjot Kaur', trade: 'COPA', phone: '9814044556', salary: 22000 }
+      { id: 'teacher1', pass: 'teach123', name: 'Er. Rajesh Kumar', trade: 'Electrician', phone: '9814011223', salary: 24000, permissions: { attendance: true, notes: true, students: true, fees: false, notifs: true, enquiries: false } },
+      { id: 'teacher2', pass: 'teach123', name: 'Prof. Navjot Kaur', trade: 'COPA', phone: '9814044556', salary: 22000, permissions: { attendance: true, notes: true, students: true, fees: false, notifs: false, enquiries: false } }
     ],
     feeTxns: [
       { receiptNo: 'MITI-1001', studentId: 'ITI202601', studentName: 'Gurpreet Singh', trade: 'Electrician', amount: 18000, mode: 'UPI', date: '2026-10-12', remarks: 'Full Annual Fee' },
@@ -88,25 +103,52 @@ let selectedCbtTrade = 'Electrician';
 let cbtState = { started: false, idx: 0, answers: [], timer: 300, interval: null, finished: false };
 let deferredPwaPrompt = null;
 
+function normalizeDB(data) {
+  const def = getDefaultData();
+  const db = Object.assign({}, def, data || {});
+  db.courses = (Array.isArray(db.courses) && db.courses.length) ? db.courses.map(c => ({ active: true, ...c })) : TRADES_CATALOG.map(c => ({ ...c, active: true }));
+  db.appControls = Object.assign({}, def.appControls, db.appControls || {});
+  db.backendConfig = Object.assign({}, def.backendConfig, db.backendConfig || {});
+  db.teachers = (db.teachers || []).map(t => ({ ...t, permissions: Object.assign(getDefaultTeacherPerms(), t.permissions || {}) }));
+  return db;
+}
 function loadDB() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) {
-      const def = getDefaultData();
-      localStorage.setItem(STORE_KEY, JSON.stringify(def));
-      return def;
-    }
-    return JSON.parse(raw);
-  } catch (e) {
-    return getDefaultData();
-  }
+    const parsed = normalizeDB(raw ? JSON.parse(raw) : getDefaultData());
+    localStorage.setItem(STORE_KEY, JSON.stringify(parsed));
+    return parsed;
+  } catch (e) { return normalizeDB(getDefaultData()); }
 }
-
+function getAllCourses() { return (DB && Array.isArray(DB.courses)) ? DB.courses : TRADES_CATALOG.map(c => ({ ...c, active: true })); }
+function getActiveCourses() { return getAllCourses().filter(c => c.active !== false); }
+window.API_BRIDGE = {
+  async pushState() {
+    const url = DB && DB.backendConfig && DB.backendConfig.apiUrl ? DB.backendConfig.apiUrl.trim() : '';
+    if (!url) return false;
+    try {
+      await fetch(url.replace(/\/+$/, '') + '/sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(DB) });
+      DB.backendConfig.lastSync = new Date().toLocaleString();
+      localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+      return true;
+    } catch (e) { return false; }
+  },
+  exportJson() {
+    const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'modern-iti-erp-backup-' + todayStr() + '.json'; a.click();
+    showToast('Backup JSON downloaded!');
+  },
+  importJson(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => { try { DB = normalizeDB(JSON.parse(r.result)); saveDB(); if (currentUser) renderPortal(); showToast('Database imported!'); } catch (e) { showToast('Invalid JSON file'); } };
+    r.readAsText(file);
+  }
+};
 function saveDB() {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(DB));
-  } catch (e) {}
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {}
   syncLiveUI();
+  if (window.API_BRIDGE && DB.backendConfig && DB.backendConfig.apiUrl) window.API_BRIDGE.pushState();
 }
 
 function resetDemoData() {
@@ -185,6 +227,34 @@ function syncLiveUI() {
   if (topBtn) {
     topBtn.textContent = currentUser ? `${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)} ✓` : 'Portal Login';
   }
+  syncCourseDropdowns();
+  applyAppControls();
+}
+let activeTradeFilter = 'All';
+function syncCourseDropdowns() {
+  const courses = getActiveCourses();
+  const optHtml = courses.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml(c.duration)})</option>`).join('');
+  ['eqTrade', 'mEqTrade'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) { const prev = sel.value; sel.innerHTML = optHtml; if (courses.some(c => c.name === prev)) sel.value = prev; }
+  });
+  const st = document.getElementById('statTradesCount');
+  if (st) { st.dataset.counter = String(courses.length); st.textContent = courses.length + '+'; }
+  const fb = document.getElementById('tradeFilterBar');
+  if (fb) {
+    const cats = ['All', ...Array.from(new Set(courses.map(c => c.cat)))];
+    if (!cats.includes(activeTradeFilter)) activeTradeFilter = 'All';
+    fb.innerHTML = cats.map(cat => `<button class="pill ${activeTradeFilter === cat ? 'active' : ''}" onclick="filterTrades('${escapeHtml(cat)}', this)">${cat === 'All' ? 'All Trades' : escapeHtml(cat)}</button>`).join('');
+  }
+  renderTrades(activeTradeFilter);
+}
+function applyAppControls() {
+  const ctrl = (DB && DB.appControls) ? DB.appControls : {};
+  const m = document.querySelector('.marquee-bar'); if (m) m.style.display = ctrl.showMarquee === false ? 'none' : '';
+  const f = document.getElementById('homeEnquiryForm') ? document.getElementById('homeEnquiryForm').closest('.card') : null; if (f) f.style.display = ctrl.showAdmissions === false ? 'none' : '';
+  const n = document.getElementById('homeNoticeList') ? document.getElementById('homeNoticeList').closest('.card') : null; if (n) n.style.display = ctrl.showNotices === false ? 'none' : '';
+  const c = document.querySelector('.chat-fab'); if (c) c.style.display = ctrl.showHelpdesk === false ? 'none' : '';
+  document.querySelectorAll('[data-nav="cbt"], [data-bnav="cbt"]').forEach(el => { el.style.display = ctrl.showCbt === false ? 'none' : ''; });
 }
 
 function openNotificationsQuick() {
@@ -207,7 +277,7 @@ function openNotificationsQuick() {
 function renderTrades(filter = 'All') {
   const wrap = document.getElementById('tradesContainer');
   if (!wrap) return;
-  const list = filter === 'All' ? TRADES_CATALOG : TRADES_CATALOG.filter(t => t.cat === filter);
+  const activeList = getActiveCourses(); const list = filter === 'All' ? activeList : activeList.filter(t => t.cat === filter);
   wrap.innerHTML = list.map(t => `
     <div class="trade-card">
       <div>
@@ -231,7 +301,7 @@ function renderTrades(filter = 'All') {
   `).join('');
 }
 
-function filterTrades(cat, btn) {
+function filterTrades(cat, btn) { activeTradeFilter = cat;
   document.querySelectorAll('#tradeFilterBar .pill').forEach(p => p.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderTrades(cat);
@@ -388,6 +458,8 @@ function renderPrincipalDashboard(root) {
 
   const tabs = [
     ['overview', '📊 Overview'],
+    ['courses', `📚 Courses (${getAllCourses().length})`],
+    ['controls', '🔐 Dashboard Control'],
     ['fees', '💰 Fees Record'],
     ['expenses', '📉 Expenses'],
     ['people', '👥 Students & Staff'],
@@ -436,6 +508,61 @@ function renderPrincipalDashboard(root) {
         `).join('')}
       </div>
     `;
+  } else if (principalSubTab === 'courses') {
+    const allCourses = getAllCourses();
+    bodyHtml = `
+      <div class="card">
+        <div class="section-title" style="margin-bottom:10px;">➕ Add New Course / Trade</div>
+        <form class="form-grid two-col" onsubmit="addCourseByPrincipal(event)">
+          <div class="field"><label>Course / Trade Name *</label><input class="input" id="crsName" required placeholder="e.g. Solar Technician" /></div>
+          <div class="field"><label>Category *</label><select class="select" id="crsCat"><option value="Electrical">Electrical</option><option value="Mechanical">Mechanical</option><option value="Computer">Computer &amp; IT</option><option value="Electronics">Electronics</option><option value="Civil">Civil</option><option value="Vocational">Vocational</option></select></div>
+          <div class="field"><label>Duration *</label><select class="select" id="crsDuration"><option value="2 Years">2 Years</option><option value="1 Year">1 Year</option><option value="6 Months">6 Months</option><option value="3 Months">3 Months</option></select></div>
+          <div class="field"><label>Eligibility</label><input class="input" id="crsQual" value="10th Pass" /></div>
+          <div class="field"><label>Seats *</label><input class="input" type="number" min="1" id="crsSeats" value="40" required /></div>
+          <div class="field"><label>Annual Fee (₹) *</label><input class="input" type="number" min="0" id="crsFee" value="15000" required /></div>
+          <div class="field" style="grid-column:1 / -1;"><label>Description *</label><textarea class="textarea" rows="2" id="crsDesc" required placeholder="Skills &amp; job roles..."></textarea></div>
+          <div class="field" style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary" style="width:100%;">Add Course to Catalog →</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:10px;">📚 Manage All Courses (${allCourses.length})</div>
+        <div class="table-wrap"><table><thead><tr><th>Course</th><th>Cat</th><th>Duration</th><th>Seats / Fee</th><th>Status</th><th>Action</th></tr></thead><tbody>
+          ${allCourses.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong><br><small>${escapeHtml(c.qual)}</small></td><td><span class="status-chip status-info">${escapeHtml(c.cat)}</span></td><td>${escapeHtml(c.duration)}</td><td>${c.seats} • <strong>${formatINR(c.fee)}</strong></td><td><span class="status-chip ${c.active !== false ? 'status-paid' : 'status-due'}">${c.active !== false ? 'Active' : 'Hidden'}</span></td><td><button class="btn btn-soft btn-sm" onclick="toggleCourseActive('${escapeHtml(c.id)}')">${c.active !== false ? 'Hide' : 'Show'}</button> <button class="btn btn-danger-soft" onclick="deleteCourseByPrincipal('${escapeHtml(c.id)}')">Del</button></td></tr>`).join('')}
+        </tbody></table></div>
+      </div>`;
+  } else if (principalSubTab === 'controls') {
+    const ctrl = DB.appControls || {}; const bcfg = DB.backendConfig || {};
+    bodyHtml = `
+      <div class="card">
+        <div class="section-title" style="margin-bottom:6px;">🔐 Teacher Section Permissions (Principal Control)</div>
+        <p class="section-sub" style="margin-bottom:10px;">Tap any section to Grant or Revoke access for each teacher</p>
+        ${DB.teachers.map(t => {
+          const p = Object.assign(getDefaultTeacherPerms(), t.permissions || {});
+          return `<div class="teacher-perm-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div><strong>${escapeHtml(t.name)}</strong> <span class="trade-badge">${escapeHtml(t.trade)}</span> <small style="color:var(--muted);">(${escapeHtml(t.id)})</small></div>
+              <div style="display:flex;gap:5px;"><button class="btn btn-soft btn-sm" onclick="setTeacherPresetPerms('${escapeHtml(t.id)}', true)">All ON</button><button class="btn btn-outline btn-sm" onclick="setTeacherPresetPerms('${escapeHtml(t.id)}', false)">Basic</button></div>
+            </div>
+            <div class="perm-grid">${TEACHER_SECTIONS.map(sec => `<button type="button" class="perm-chip ${p[sec.key] ? 'on' : ''}" onclick="toggleTeacherPermission('${escapeHtml(t.id)}', '${sec.key}')"><span>${sec.icon}</span><span>${sec.label}</span><strong>${p[sec.key] ? '✓' : '✕'}</strong></button>`).join('')}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:10px;">🎛️ Frontend App Master Controls</div>
+        ${[['showMarquee','📢 Live Top Marquee Bar'],['showAdmissions','🎓 Admission Enquiry Form'],['showCbt','💻 CBT Mock Test Tab'],['showNotices','📌 Notice Board'],['showHelpdesk','💬 Helpdesk Chat']].map(([k,lbl]) => `
+          <div class="ctrl-row"><strong style="font-size:0.84rem;">${lbl}</strong><button class="toggle-pill ${ctrl[k] !== false ? 'on' : 'off'}" onclick="toggleAppControl('${k}')">${ctrl[k] !== false ? 'ON ✓' : 'OFF'}</button></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:10px;">🔌 Backend API &amp; JSON Backup (Backend-Ready)</div>
+        <form class="form-grid" onsubmit="saveBackendConfig(event)">
+          <div class="field"><label>Backend API Base URL (Optional)</label><input class="input" id="backendApiUrl" value="${escapeHtml(bcfg.apiUrl || '')}" placeholder="https://api.moderniti.in/v1" /></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm">Save API URL</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="window.API_BRIDGE.exportJson()">⬇ Export JSON</button>
+            <label class="btn btn-outline btn-sm" style="margin:0;">⬆ Import JSON<input type="file" accept=".json" style="display:none;" onchange="window.API_BRIDGE.importJson(this.files[0])" /></label>
+          </div>
+        </form>
+      </div>`;
   } else if (principalSubTab === 'fees') {
     const filteredStudents = DB.students.filter(s => {
       const due = Math.max(0, s.totalFee - s.paidFee);
@@ -607,7 +734,7 @@ function renderPrincipalDashboard(root) {
           <div class="field"><label>Roll No / Login ID *</label><input class="input" id="stId" required placeholder="e.g. ITI202605" /></div>
           <div class="field"><label>Password *</label><input class="input" id="stPass" required value="stud123" /></div>
           <div class="field"><label>Trade</label>
-            <select class="select" id="stTrade">${TRADES_CATALOG.map(t => `<option value="${t.name}">${t.name}</option>`).join('')}</select>
+            <select class="select" id="stTrade">${getActiveCourses().map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('')}</select>
           </div>
           <div class="field"><label>Phone</label><input class="input" id="stPhone" placeholder="Mobile Number" /></div>
           <div class="field"><label>Annual Fee (₹)</label><input class="input" type="number" id="stFee" value="18000" /></div>
@@ -622,7 +749,7 @@ function renderPrincipalDashboard(root) {
           <div class="field"><label>Login ID *</label><input class="input" id="tcId" required placeholder="e.g. teacher3" /></div>
           <div class="field"><label>Password *</label><input class="input" id="tcPass" required value="teach123" /></div>
           <div class="field"><label>Trade</label>
-            <select class="select" id="tcTrade">${TRADES_CATALOG.map(t => `<option value="${t.name}">${t.name}</option>`).join('')}</select>
+            <select class="select" id="tcTrade">${getActiveCourses().map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('')}</select>
           </div>
           <div class="field"><label>Phone</label><input class="input" id="tcPhone" placeholder="Mobile Number" /></div>
           <div class="field"><label>Monthly Salary (₹)</label><input class="input" type="number" id="tcSalary" value="22000" /></div>
@@ -690,7 +817,7 @@ function renderPrincipalDashboard(root) {
             <select class="select" id="notifTarget">
               <option value="ALL">All Students</option>
               <optgroup label="By Trade">
-                ${TRADES_CATALOG.map(t => `<option value="TRADE:${t.name}">Trade: ${t.name}</option>`).join('')}
+                ${getActiveCourses().map(t => `<option value="TRADE:${escapeHtml(t.name)}">Trade: ${escapeHtml(t.name)}</option>`).join('')}
               </optgroup>
               <optgroup label="Specific Student">
                 ${DB.students.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('')}
@@ -907,6 +1034,21 @@ function addTeacher(e) {
   showToast(`Teacher ${id} added — can login immediately!`);
 }
 
+
+function addCourseByPrincipal(e) {
+  e.preventDefault();
+  const name = document.getElementById('crsName').value.trim();
+  if (!name || getAllCourses().some(c => c.name.toLowerCase() === name.toLowerCase())) { showToast('Course already exists!'); return; }
+  DB.courses.push({ id: 'crs_' + Date.now().toString().slice(-5), name, cat: document.getElementById('crsCat').value, duration: document.getElementById('crsDuration').value, qual: document.getElementById('crsQual').value.trim() || '10th Pass', seats: Number(document.getElementById('crsSeats').value) || 30, fee: Number(document.getElementById('crsFee').value) || 12000, desc: document.getElementById('crsDesc').value.trim(), active: true });
+  saveDB(); renderPortal(); showToast(`Course "${name}" added!`);
+}
+function toggleCourseActive(id) { const c = getAllCourses().find(x => x.id === id); if (!c) return; c.active = c.active === false ? true : false; saveDB(); renderPortal(); showToast(`${c.name} ${c.active ? 'Shown' : 'Hidden'}`); }
+function deleteCourseByPrincipal(id) { if (getAllCourses().length <= 1) return; DB.courses = getAllCourses().filter(x => x.id !== id); saveDB(); renderPortal(); showToast('Course deleted'); }
+function toggleTeacherPermission(tid, key) { const t = DB.teachers.find(x => x.id === tid); if (!t) return; if (!t.permissions) t.permissions = getDefaultTeacherPerms(); t.permissions[key] = !t.permissions[key]; saveDB(); renderPortal(); showToast(`${t.name}: ${key} ${t.permissions[key] ? 'ON' : 'OFF'}`); }
+function setTeacherPresetPerms(tid, allOn) { const t = DB.teachers.find(x => x.id === tid); if (!t) return; t.permissions = allOn ? { attendance:true, notes:true, students:true, fees:true, notifs:true, enquiries:true } : getDefaultTeacherPerms(); saveDB(); renderPortal(); showToast('Permissions updated!'); }
+function toggleAppControl(k) { if (!DB.appControls) DB.appControls = getDefaultData().appControls; DB.appControls[k] = DB.appControls[k] === false ? true : false; saveDB(); renderPortal(); }
+function saveBackendConfig(e) { e.preventDefault(); if (!DB.backendConfig) DB.backendConfig = { apiUrl:'', lastSync:'' }; DB.backendConfig.apiUrl = document.getElementById('backendApiUrl').value.trim(); saveDB(); renderPortal(); showToast('Backend config saved!'); }
+
 function deleteTeacher(id) {
   DB.teachers = DB.teachers.filter(t => t.id !== id);
   saveDB();
@@ -949,114 +1091,34 @@ function cycleEnquiryStatus(id) {
   renderPortal();
 }
 
-/* ==================== TEACHER DASHBOARD ==================== */
+/* ==================== TEACHER DASHBOARD (PRINCIPAL-CONTROLLED) ==================== */
 function renderTeacherDashboard(root) {
+  const teacherObj = DB.teachers.find(t => t.id === currentUser.id) || DB.teachers[0];
+  const perms = Object.assign(getDefaultTeacherPerms(), (teacherObj && teacherObj.permissions) ? teacherObj.permissions : {});
+  const allowedTabs = TEACHER_SECTIONS.filter(sec => perms[sec.key]);
+  if (!allowedTabs.length) {
+    root.innerHTML = `<div class="role-bar"><div><div style="font-size:1rem;font-weight:900;">👨‍🏫 ${escapeHtml(currentUser.name)}</div></div><button class="btn btn-glass btn-sm" onclick="logoutPortal()">Logout</button></div><div class="card" style="text-align:center;padding:24px;"><div class="section-title">🔒 No Sections Assigned</div><p class="section-sub">Contact Principal to enable your dashboard sections.</p></div>`;
+    return;
+  }
+  if (!allowedTabs.some(t => t.key === teacherSubTab)) teacherSubTab = allowedTabs[0].key;
   let bodyHtml = '';
   if (teacherSubTab === 'attendance') {
-    bodyHtml = `
-      <div class="card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">✅ Mark Daily Attendance</div>
-            <div class="section-sub">Updates Student Attendance % in real-time</div>
-          </div>
-          <span class="trade-badge">${todayStr()}</span>
-        </div>
-        ${DB.students.map(s => {
-          const pct = Math.round((s.presentDays / Math.max(s.totalDays, 1)) * 100);
-          return `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
-              <div>
-                <strong>${escapeHtml(s.name)}</strong> <small style="color:var(--muted);">(${escapeHtml(s.id)} • ${escapeHtml(s.trade)})</small>
-                <div style="font-size:0.75rem;color:${pct >= 80 ? 'var(--success)' : 'var(--danger)'};font-weight:700;">
-                  Current Attendance: ${pct}% (${s.presentDays}/${s.totalDays} days)
-                </div>
-              </div>
-              <div class="att-toggle">
-                <button class="att-btn present" onclick="markAttendance('${escapeHtml(s.id)}', true)">Present</button>
-                <button class="att-btn absent" onclick="markAttendance('${escapeHtml(s.id)}', false)">Absent</button>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  } else {
-    bodyHtml = `
-      <div class="card">
-        <div class="section-title" style="margin-bottom:10px;">📚 Upload Study Notes</div>
-        <form class="form-grid" onsubmit="uploadNote(event)">
-          <div class="field">
-            <label>Trade</label>
-            <select class="select" id="noteTrade">${TRADES_CATALOG.map(t => `<option value="${t.name}">${t.name}</option>`).join('')}</select>
-          </div>
-          <div class="field">
-            <label>Topic Title *</label>
-            <input class="input" id="noteTitle" required placeholder="e.g. Transformer Working Principle" />
-          </div>
-          <div class="field">
-            <label>Notes Content / Resource Link *</label>
-            <textarea class="textarea" rows="3" id="noteContent" required placeholder="Enter summary points or study link..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary">Publish Notes to Students</button>
-        </form>
-      </div>
-      <div class="card">
-        <div class="section-title" style="margin-bottom:10px;">📄 Published Notes (${DB.notes.length})</div>
-        ${DB.notes.map(n => `
-          <div style="padding:10px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;">
-            <div style="display:flex;justify-content:space-between;gap:8px;">
-              <strong>${escapeHtml(n.title)}</strong>
-              <span class="trade-badge">${escapeHtml(n.trade)}</span>
-            </div>
-            <p style="font-size:0.82rem;color:var(--muted);margin-top:4px;">${escapeHtml(n.content)}</p>
-          </div>
-        `).join('')}
-      </div>
-    `;
+    bodyHtml = `<div class="card"><div class="section-head"><div class="section-title">✅ Mark Daily Attendance</div><span class="trade-badge">${todayStr()}</span></div>${DB.students.map(s => { const pct = Math.round((s.presentDays / Math.max(s.totalDays, 1)) * 100); return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;"><div><strong>${escapeHtml(s.name)}</strong> <small>(${escapeHtml(s.id)} • ${escapeHtml(s.trade)})</small><div style="font-size:0.75rem;color:${pct>=80?'var(--success)':'var(--danger)'};font-weight:700;">Attendance: ${pct}% (${s.presentDays}/${s.totalDays})</div></div><div class="att-toggle"><button class="att-btn present" onclick="markAttendance('${escapeHtml(s.id)}', true)">Present</button><button class="att-btn absent" onclick="markAttendance('${escapeHtml(s.id)}', false)">Absent</button></div></div>`; }).join('')}</div>`;
+  } else if (teacherSubTab === 'notes') {
+    bodyHtml = `<div class="card"><div class="section-title" style="margin-bottom:10px;">📚 Upload Study Notes</div><form class="form-grid" onsubmit="uploadNote(event)"><div class="field"><label>Course / Trade</label><select class="select" id="noteTrade">${getActiveCourses().map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('')}</select></div><div class="field"><label>Title *</label><input class="input" id="noteTitle" required /></div><div class="field"><label>Notes Content *</label><textarea class="textarea" rows="3" id="noteContent" required></textarea></div><button type="submit" class="btn btn-primary">Publish Notes</button></form></div>`;
+  } else if (teacherSubTab === 'students') {
+    bodyHtml = `<div class="card"><div class="section-title" style="margin-bottom:10px;">👥 Students (${DB.students.length})</div><div class="table-wrap"><table><thead><tr><th>Name</th><th>ID</th><th>Trade</th><th>Phone</th><th>Att%</th></tr></thead><tbody>${DB.students.map(s => `<tr><td><strong>${escapeHtml(s.name)}</strong></td><td><code>${escapeHtml(s.id)}</code></td><td>${escapeHtml(s.trade)}</td><td>${escapeHtml(s.phone)}</td><td>${Math.round((s.presentDays/Math.max(s.totalDays,1))*100)}%</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else if (teacherSubTab === 'fees') {
+    bodyHtml = `<div class="card"><div class="section-title" style="margin-bottom:10px;">💰 Student Fee Status</div><div class="table-wrap"><table><thead><tr><th>Student</th><th>Trade</th><th>Total</th><th>Paid</th><th>Due</th></tr></thead><tbody>${DB.students.map(s => `<tr><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.trade)}</td><td>${formatINR(s.totalFee)}</td><td>${formatINR(s.paidFee)}</td><td>${formatINR(Math.max(0, s.totalFee - s.paidFee))}</td></tr>`).join('')}</tbody></table></div></div>`;
+  } else if (teacherSubTab === 'notifs') {
+    bodyHtml = `<div class="card"><div class="section-title" style="margin-bottom:10px;">🔔 Send Student Alert</div><form class="form-grid" onsubmit="sendTargetedNotif(event)"><div class="field"><label>Recipient</label><select class="select" id="notifTarget"><option value="ALL">All Students</option>${getActiveCourses().map(t => `<option value="TRADE:${escapeHtml(t.name)}">Trade: ${escapeHtml(t.name)}</option>`).join('')}</select></div><div class="field"><label>Priority</label><select class="select" id="notifPriority"><option value="General">General</option><option value="Exam Alert">Exam Alert</option><option value="Urgent">Urgent</option></select></div><div class="field"><label>Title *</label><input class="input" id="notifTitle" required /></div><div class="field"><label>Message *</label><textarea class="textarea" rows="2" id="notifMsg" required></textarea></div><button type="submit" class="btn btn-primary">Send Alert</button></form></div>`;
+  } else if (teacherSubTab === 'enquiries') {
+    bodyHtml = `<div class="card"><div class="section-title" style="margin-bottom:10px;">📥 Enquiries (${DB.enquiries.length})</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Trade</th><th>Status</th><th>Action</th></tr></thead><tbody>${DB.enquiries.map(eq => `<tr><td>${escapeHtml(eq.date)}</td><td><strong>${escapeHtml(eq.name)}</strong></td><td>${escapeHtml(eq.phone)}</td><td>${escapeHtml(eq.trade)}</td><td>${escapeHtml(eq.status)}</td><td><button class="btn btn-soft btn-sm" onclick="cycleEnquiryStatus('${escapeHtml(eq.id)}')">Next</button></td></tr>`).join('')}</tbody></table></div></div>`;
   }
-
-  root.innerHTML = `
-    <div class="role-bar">
-      <div>
-        <div style="font-size:1rem;font-weight:900;">👨‍🏫 ${escapeHtml(currentUser.name)}</div>
-        <div style="font-size:0.76rem;color:#E2D4FF;">Instructor Dashboard • ${escapeHtml(currentUser.trade || 'Faculty')}</div>
-      </div>
-      <button class="btn btn-glass btn-sm" onclick="logoutPortal()">Logout</button>
-    </div>
-    <div class="pill-bar">
-      <button class="pill ${teacherSubTab === 'attendance' ? 'active' : ''}" onclick="teacherSubTab='attendance';renderPortal();">✅ Daily Attendance</button>
-      <button class="pill ${teacherSubTab === 'notes' ? 'active' : ''}" onclick="teacherSubTab='notes';renderPortal();">📚 Study Notes</button>
-    </div>
-    ${bodyHtml}
-  `;
+  root.innerHTML = `<div class="role-bar"><div><div style="font-size:1rem;font-weight:900;">👨‍🏫 ${escapeHtml(currentUser.name)}</div><div style="font-size:0.76rem;color:#E2D4FF;">${escapeHtml(currentUser.trade || 'Faculty')} • ${allowedTabs.length} Sections Active</div></div><button class="btn btn-glass btn-sm" onclick="logoutPortal()">Logout</button></div><div class="pill-bar">${allowedTabs.map(t => `<button class="pill ${teacherSubTab === t.key ? 'active' : ''}" onclick="teacherSubTab='${t.key}';renderPortal();">${t.icon} ${t.label}</button>`).join('')}</div>${bodyHtml}`;
 }
-
-function markAttendance(studentId, isPresent) {
-  const s = DB.students.find(x => x.id === studentId);
-  if (!s) return;
-  s.totalDays += 1;
-  if (isPresent) s.presentDays += 1;
-  saveDB();
-  renderPortal();
-  showToast(`${s.name} marked ${isPresent ? 'Present ✓' : 'Absent ✕'}`);
-}
-
-function uploadNote(e) {
-  e.preventDefault();
-  DB.notes.unshift({
-    id: 'NT' + Date.now().toString().slice(-4),
-    trade: document.getElementById('noteTrade').value,
-    title: document.getElementById('noteTitle').value.trim(),
-    content: document.getElementById('noteContent').value.trim(),
-    author: currentUser.name,
-    date: todayStr()
-  });
-  saveDB();
-  renderPortal();
-  showToast('Study notes published to students!');
-}
-
+function markAttendance(studentId, isPresent) { const s = DB.students.find(x => x.id === studentId); if (!s) return; s.totalDays += 1; if (isPresent) s.presentDays += 1; saveDB(); renderPortal(); showToast(`${s.name} marked ${isPresent ? 'Present ✓' : 'Absent ✕'}`); }
+function uploadNote(e) { e.preventDefault(); DB.notes.unshift({ id: 'NT' + Date.now().toString().slice(-4), trade: document.getElementById('noteTrade').value, title: document.getElementById('noteTitle').value.trim(), content: document.getElementById('noteContent').value.trim(), author: currentUser.name, date: todayStr() }); saveDB(); renderPortal(); showToast('Study notes published!'); }
 /* ==================== STUDENT DASHBOARD ==================== */
 function getStudentNotifications(student) {
   if (!student) return [];
